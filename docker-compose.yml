@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      RATES_DB: /data/rates.db
+    volumes:
+      - rates-data:/data
+    restart: unless-stopped
+    depends_on:
+      - updater
+
+  updater:
+    build: .
+    command: ["python", "updater.py"]
+    environment:
+      RATES_DB: /data/rates.db
+      UPDATE_INTERVAL_MINUTES: "15"
+    volumes:
+      - rates-data:/data
+    restart: unless-stopped
+
+volumes:
+  rates-data:
